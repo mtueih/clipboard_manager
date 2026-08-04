@@ -39,6 +39,16 @@
 /* 用于存储当前时间字符串的缓冲区大小。 */
 #define STR_BUFFER_SIZE 20
 
+/**
+ * C23 标准引入了 nullptr 关键字，因此条件定义一个宏，
+ * 在 C23 及以上标准时将宏定义为 nullptr，否则定义为 NULL。
+ */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
+#  define CB_MGR_NULLPTR nullptr
+#else
+#  define CB_MGR_NULLPTR NULL
+#endif
+
 
 /*------------------------------------------------------------------------------
  * 静态函数声明
@@ -66,16 +76,16 @@ int main(void) {
 	char buffer[STR_BUFFER_SIZE];
 
 	/* 获取当前时间字符串。 */
-	const time_t now = time(NULL);
+	const time_t now = time(CB_MGR_NULLPTR);
 	if (now == (time_t)-1) {
-		fprintf(stderr, "获取当前时间失败！\n");
+		fprintf(stderr, "time() 获取当前时间失败！\n");
 
 		return EXIT_FAILURE;
 	}
 
 	const struct tm *const tm_info = localtime(&now);
-	if (tm_info == NULL) {
-		fprintf(stderr, "转换本地时间失败！\n");
+	if (tm_info == CB_MGR_NULLPTR) {
+		fprintf(stderr, "localtime() 转换本地时间失败！\n");
 
 		return EXIT_FAILURE;
 	}
@@ -84,8 +94,8 @@ int main(void) {
 
 	/* 创建动态字符串。 */
 	dstr_adt *const test_str = dstr_create(buffer);
-	if (test_str == NULL) {
-		fprintf(stderr, "dstr_create 创建动态字符串失败！\n");
+	if (test_str == CB_MGR_NULLPTR) {
+		fprintf(stderr, "dstr_create() 创建动态字符串失败！\n");
 
 		return EXIT_FAILURE;
 	}
@@ -99,7 +109,7 @@ int main(void) {
 		"Hallo wereld,Salut lume,Zdravo svete,Dünyaya salam,வணக்கம் உலகే,హలో వరల్డ్,ನಮಸ್ಕಾರ ಪ್ರಪಂಚ,"
 		"স্বাগতম বিশ্ব,Chào thế giới,Kia ora te ao,Sawubona mhlaba,Yasou kosme"
 	) != DSTR_SUCCESS) {
-		fprintf(stderr, "dstr_cat_cstr 动态字符串追加内容失败！\n");
+		fprintf(stderr, "dstr_cat_cstr() 动态字符串追加内容失败！\n");
 
 		dstr_destroy(test_str);
 
@@ -109,7 +119,7 @@ int main(void) {
 	/* 测试写入剪切板数据。 */
 	cb_mgr_status_t status = set_clipboard(dstr_cstr(test_str));
 	if (status != CB_MGR_SUCCESS) {
-		fprintf(stderr, "set_clipboard 写入剪切板数据失败：");
+		fprintf(stderr, "set_clipboard() 写入剪切板数据失败：");
 		print_cb_mgr_err(status);
 
 		dstr_destroy(test_str);
@@ -119,9 +129,9 @@ int main(void) {
 
 	/* 读取剪切板数据。 */
 	char *text;
-	status = get_clipboard(&text);
+	status = get_clipboard(&text, CB_MGR_NULLPTR);
 	if (status != CB_MGR_SUCCESS) {
-		fprintf(stderr, "读取剪切板数据失败：");
+		fprintf(stderr, "get_clipboard() 读取剪切板数据失败：");
 		print_cb_mgr_err(status);
 
 		dstr_destroy(test_str);
@@ -147,14 +157,14 @@ int main(void) {
 	/* 清空剪切板。 */
 	status = clear_clipboard();
 	if (status != CB_MGR_SUCCESS) {
-		fprintf(stderr, "清空剪切板数据失败：");
+		fprintf(stderr, "clear_clipboard() 清空剪切板数据失败：");
 		print_cb_mgr_err(status);
 
 		return EXIT_FAILURE;
 	}
 
 	/* 此时读取剪切板，应该返回状态 CB_MGR_CLIPBOARD_ERR。 */
-	status = get_clipboard(&text);
+	status = get_clipboard(&text, CB_MGR_NULLPTR);
 	if (status != CB_MGR_CLIPBOARD_ERR) {
 		fprintf(stderr, "清空剪切板数据可能失败，清空后再次读取时不是期望的状态。");
 

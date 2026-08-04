@@ -49,7 +49,7 @@
  *----------------------------------------------------------------------------*/
 
 /* 获取剪切板文本数据（UTF-8）。 */
-cb_mgr_status_t get_clipboard(char **out_text) {
+cb_mgr_status_t get_clipboard(char **const out_text, size_t *const out_length) {
 	if (out_text == CB_MGR_NULLPTR) { return CB_MGR_INVALID_ARGUMENT; }
 
 	/* 打开剪切板，不绑定窗口。 */
@@ -111,6 +111,9 @@ cb_mgr_status_t get_clipboard(char **out_text) {
 	CloseClipboard();
 
 	*out_text = text;
+	if (out_length != CB_MGR_NULLPTR) {
+		*out_length = len - 1;
+	}
 	return CB_MGR_SUCCESS;
 }
 
