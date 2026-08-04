@@ -41,7 +41,7 @@ include(${PROJECT_SOURCE_DIR}/cmake/CPM.cmake)
 CPMAddPackage(
 	NAME clipboard_manager
 	GITHUB_REPOSITORY mtueih/clipboard_manager
-	GIT_TAG v0.1.0
+	GIT_TAG v0.2.0
 	OPTIONS "CLIPBOARD_MANAGER_INSTALL OFF" "BUILD_TESTING OFF"
 )
 ```

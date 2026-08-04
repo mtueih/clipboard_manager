@@ -13,7 +13,7 @@
 # 项目声明
 #-------------------------------------------------------------------------------
 cmake_minimum_required(VERSION 3.21)
-project(clipboard_manager VERSION 0.1.0 LANGUAGES C)
+project(clipboard_manager VERSION 0.2.0 LANGUAGES C)
 
 
 #-------------------------------------------------------------------------------
