@@ -60,4 +60,4 @@ target_link_libraries(your_target PRIVATE clipboard_manager::clipboard_manager)
 
 ## 许可协议
 
-本项目采用 [GNU 通用公共许可证 v3.0](https://www.gnu.org/licenses/gpl-3.0.html) 授权——详情请参阅 [LICENSE](LICENSE) 文件。
+本项目采用 [ISC 许可证](https://opensource.org/license/isc) 授权——详情请参阅 [LICENSE](LICENSE) 文件。
